@@ -1,0 +1,47 @@
+{
+  "tools": [
+    {
+      "name": "get_weather",
+      "description": "Retrieve the current weather conditions for a given city.",
+      "scopes": ["weather:read"],
+      "resource_pattern": "city:*allowed-regions*",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "city": { "type": "string" }
+        },
+        "required": ["city"]
+      }
+    },
+    {
+      "name": "create_support_ticket",
+      "description": "Create a support ticket in the SUPPORT project.",
+      "scopes": ["tickets:create"],
+      "resource_pattern": "project:SUPPORT",
+      "requires_approval": true,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "title": { "type": "string" },
+          "body": { "type": "string" }
+        },
+        "required": ["title"]
+      }
+    },
+    {
+      "name": "send_email",
+      "description": "Send an email to a teammate in the org directory.",
+      "scopes": ["mail:send:internal"],
+      "resource_pattern": "domain:example.com",
+      "requires_approval": true,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "to": { "type": "string" },
+          "subject": { "type": "string" }
+        },
+        "required": ["to", "subject"]
+      }
+    }
+  ]
+}
