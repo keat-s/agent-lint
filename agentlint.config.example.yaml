@@ -1,0 +1,21 @@
+# agentlint configuration — copy to agentlint.config.yaml in your repo root.
+# Everything here is optional; with no config file, all high/medium-confidence
+# rules run and the scan fails on findings of medium severity or above.
+
+# Fail the scan (exit 1) when findings at/above this severity remain: high|medium|low
+severityThreshold: medium
+
+# Suppress accepted findings by fingerprint. Generate with:
+#   agentlint scan . --baseline .agentlint-baseline.json --update-baseline
+baseline: .agentlint-baseline.json
+
+rules:
+  # Enable the opt-in, low-confidence credential-expiry rule.
+  AL011: true
+
+  # Disable a rule entirely.
+  # AL003: false
+
+  # Or keep it enabled but change its severity.
+  # AL005:
+  #   severity: low

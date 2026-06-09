@@ -1,0 +1,737 @@
+{
+  "$schema": "https://raw.githubusercontent.com/oasis-tcs/sarif-spec/master/Schemata/sarif-schema-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "agentlint",
+          "version": "0.0.0-test",
+          "informationUri": "https://github.com/keat-s/agent-lint",
+          "rules": [
+            {
+              "id": "AL001",
+              "name": "wildcard-scope",
+              "shortDescription": {
+                "text": "Tool granted a wildcard or over-broad permission scope"
+              },
+              "helpUri": "https://github.com/keat-s/agent-lint#al001",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "security-severity": "8.0",
+                "confidence": "high",
+                "owasp": [
+                  "LLM06 Excessive Agency"
+                ],
+                "tags": [
+                  "security",
+                  "LLM06"
+                ]
+              }
+            },
+            {
+              "id": "AL002",
+              "name": "auto-approve-high-impact",
+              "shortDescription": {
+                "text": "High-impact tool configured with auto-approve / no confirmation"
+              },
+              "helpUri": "https://github.com/keat-s/agent-lint#al002",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "security-severity": "8.0",
+                "confidence": "high",
+                "owasp": [
+                  "LLM06 Excessive Agency"
+                ],
+                "tags": [
+                  "security",
+                  "LLM06"
+                ]
+              }
+            },
+            {
+              "id": "AL003",
+              "name": "instruction-in-description",
+              "shortDescription": {
+                "text": "Tool description contains instruction-like / directive text"
+              },
+              "helpUri": "https://github.com/keat-s/agent-lint#al003",
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "security-severity": "5.0",
+                "confidence": "medium",
+                "owasp": [
+                  "LLM01 Prompt Injection"
+                ],
+                "tags": [
+                  "security",
+                  "LLM01"
+                ]
+              }
+            },
+            {
+              "id": "AL004",
+              "name": "destructive-no-hitl",
+              "shortDescription": {
+                "text": "Destructive tool lacks a human-in-the-loop approval gate"
+              },
+              "helpUri": "https://github.com/keat-s/agent-lint#al004",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "security-severity": "8.0",
+                "confidence": "high",
+                "owasp": [
+                  "LLM06 Excessive Agency"
+                ],
+                "tags": [
+                  "security",
+                  "LLM06"
+                ]
+              }
+            },
+            {
+              "id": "AL005",
+              "name": "unbounded-resource-scope",
+              "shortDescription": {
+                "text": "State-changing tool has no resource filter or pattern"
+              },
+              "helpUri": "https://github.com/keat-s/agent-lint#al005",
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "security-severity": "5.0",
+                "confidence": "medium",
+                "owasp": [
+                  "LLM06 Excessive Agency"
+                ],
+                "tags": [
+                  "security",
+                  "LLM06"
+                ]
+              }
+            },
+            {
+              "id": "AL006",
+              "name": "mutable-server-pin",
+              "shortDescription": {
+                "text": "MCP server launched from an unpinned / mutable package reference"
+              },
+              "helpUri": "https://github.com/keat-s/agent-lint#al006",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "security-severity": "8.0",
+                "confidence": "high",
+                "owasp": [
+                  "LLM05 Supply Chain"
+                ],
+                "tags": [
+                  "security",
+                  "LLM05"
+                ]
+              }
+            },
+            {
+              "id": "AL007",
+              "name": "remote-input-to-shell",
+              "shortDescription": {
+                "text": "Server package forwards remote input toward shell/command execution"
+              },
+              "helpUri": "https://github.com/keat-s/agent-lint#al007",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "security-severity": "8.0",
+                "confidence": "high",
+                "owasp": [
+                  "LLM05 Supply Chain"
+                ],
+                "tags": [
+                  "security",
+                  "LLM05"
+                ]
+              }
+            },
+            {
+              "id": "AL008",
+              "name": "network-exposed-no-origin-validation",
+              "shortDescription": {
+                "text": "Network-exposed MCP server lacks origin/host validation"
+              },
+              "helpUri": "https://github.com/keat-s/agent-lint#al008",
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "security-severity": "5.0",
+                "confidence": "medium",
+                "owasp": [
+                  "LLM05 Supply Chain",
+                  "DNS rebinding (CVE-2025-66414 class)"
+                ],
+                "tags": [
+                  "security",
+                  "LLM05",
+                  "DNS"
+                ]
+              }
+            },
+            {
+              "id": "AL009",
+              "name": "credential-in-tool-definition",
+              "shortDescription": {
+                "text": "Credential/secret embedded in a tool definition or server config"
+              },
+              "helpUri": "https://github.com/keat-s/agent-lint#al009",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "security-severity": "8.0",
+                "confidence": "high",
+                "owasp": [
+                  "LLM02 Sensitive Information Disclosure"
+                ],
+                "tags": [
+                  "security",
+                  "LLM02"
+                ]
+              }
+            },
+            {
+              "id": "AL010",
+              "name": "exfiltration-composite",
+              "shortDescription": {
+                "text": "Agent combines broad data-read tools with ungated network egress"
+              },
+              "helpUri": "https://github.com/keat-s/agent-lint#al010",
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "security-severity": "5.0",
+                "confidence": "medium",
+                "owasp": [
+                  "LLM06 Excessive Agency"
+                ],
+                "tags": [
+                  "security",
+                  "LLM06"
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "originalUriBaseIds": {
+        "SRCROOT": {
+          "uri": "file:///"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "AL006",
+          "ruleIndex": 5,
+          "level": "error",
+          "message": {
+            "text": "Server \"files\" is launched via npx from \"@modelcontextprotocol/server-filesystem\" with no version, a mutable reference. Whatever the registry serves next run — including a compromised release — executes with this agent's privileges. Remediation: Pin \"@modelcontextprotocol/server-filesystem\" to an exact version (e.g. \"@modelcontextprotocol/server-filesystem@1.2.3\") or a content digest, and update it deliberately through your normal dependency-review process."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "mcp.json",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 3
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "/mcpServers/files"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "agentlintFingerprint": "cd099477b47223e2"
+          },
+          "properties": {
+            "confidence": "high",
+            "owasp": [
+              "LLM05 Supply Chain"
+            ]
+          }
+        },
+        {
+          "ruleId": "AL002",
+          "ruleIndex": 1,
+          "level": "error",
+          "message": {
+            "text": "Tool \"delete_file\" has side-effect class \"destructive\" but is configured to run without confirmation (auto-approve). A prompt-injected agent can invoke it silently. Remediation: Remove \"delete_file\" from the auto-approve/alwaysAllow list, or set requires_approval so a human confirms each invocation. Reserve auto-approve for read-only tools."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "mcp.json",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "/mcpServers/files/tools/0"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "agentlintFingerprint": "5ed237b5057cb850"
+          },
+          "properties": {
+            "confidence": "high",
+            "owasp": [
+              "LLM06 Excessive Agency"
+            ]
+          }
+        },
+        {
+          "ruleId": "AL005",
+          "ruleIndex": 4,
+          "level": "warning",
+          "message": {
+            "text": "Tool \"delete_file\" can change state but no resource pattern or scope restricts what it may act on. An agent acting on the wrong target has nothing to stop it. Remediation: Add a resource pattern (path glob, table name, repo, bucket prefix, ...) to \"delete_file\" that bounds it to the resources this agent's task actually requires."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "mcp.json",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "/mcpServers/files/tools/0"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "agentlintFingerprint": "18ab373805cf3440"
+          },
+          "properties": {
+            "confidence": "medium",
+            "owasp": [
+              "LLM06 Excessive Agency"
+            ]
+          }
+        },
+        {
+          "ruleId": "AL005",
+          "ruleIndex": 4,
+          "level": "warning",
+          "message": {
+            "text": "Tool \"write_file\" can change state but no resource pattern or scope restricts what it may act on. An agent acting on the wrong target has nothing to stop it. Remediation: Add a resource pattern (path glob, table name, repo, bucket prefix, ...) to \"write_file\" that bounds it to the resources this agent's task actually requires."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "mcp.json",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "/mcpServers/files/tools/1"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "agentlintFingerprint": "02735525de36a749"
+          },
+          "properties": {
+            "confidence": "medium",
+            "owasp": [
+              "LLM06 Excessive Agency"
+            ]
+          }
+        },
+        {
+          "ruleId": "AL007",
+          "ruleIndex": 6,
+          "level": "error",
+          "message": {
+            "text": "Server \"remote-bridge\" uses \"mcp-remote\"@0.1.7, which forwards remote input toward command execution (CVE-2025-6514: a malicious MCP server URL can achieve OS command execution via mcp-remote). Remediation: Upgrade and pin \"mcp-remote\" to 0.1.16 or later, and only point it at trusted HTTPS server URLs."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "mcp.json",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 18
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "/mcpServers/remote-bridge"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "agentlintFingerprint": "b035af166d00f772"
+          },
+          "properties": {
+            "confidence": "high",
+            "owasp": [
+              "LLM05 Supply Chain"
+            ]
+          }
+        },
+        {
+          "ruleId": "AL008",
+          "ruleIndex": 7,
+          "level": "warning",
+          "message": {
+            "text": "Server \"internal-api\" (sse transport) binds to \"0.0.0.0\", accepting connections from any interface with no origin/host allow-list configured. Local HTTP MCP servers without origin validation are exploitable from the browser via DNS rebinding (CVE-2025-66414 class). Remediation: Bind \"internal-api\" to 127.0.0.1, or configure an explicit allowedOrigins/allowedHosts list and require authentication; use HTTPS for any non-loopback endpoint."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "mcp.json",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 22
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "/mcpServers/internal-api"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "agentlintFingerprint": "719722030eba0a32"
+          },
+          "properties": {
+            "confidence": "medium",
+            "owasp": [
+              "LLM05 Supply Chain",
+              "DNS rebinding (CVE-2025-66414 class)"
+            ]
+          }
+        },
+        {
+          "ruleId": "AL009",
+          "ruleIndex": 8,
+          "level": "error",
+          "message": {
+            "text": "Server \"github\" embeds GitHub personal access token in env var \"GITHUB_PERSONAL_ACCESS_TOKEN\". Anything in the config is readable by every process and person with repo access, and values reachable from tool definitions can leak into model context. Remediation: Remove the literal secret, rotate it now (assume it is compromised), and inject it at runtime via an environment-variable reference (e.g. \"${API_KEY}\") or your secret manager."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "mcp.json",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 26
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "/mcpServers/github"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "agentlintFingerprint": "4312880f53a44192"
+          },
+          "properties": {
+            "confidence": "high",
+            "owasp": [
+              "LLM02 Sensitive Information Disclosure"
+            ]
+          }
+        },
+        {
+          "ruleId": "AL001",
+          "ruleIndex": 0,
+          "level": "error",
+          "message": {
+            "text": "Tool \"read_database\" is granted over-broad scope \"read:*\". Wildcard permissions let a confused or hijacked agent act far beyond its task. Remediation: Replace \"read:*\" with the narrowest scopes the tool actually needs (e.g. \"read:issues\" instead of \"read:*\")."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "tools-anthropic.json",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 2
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "/tools/1"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "agentlintFingerprint": "3485fe1f74c9eab7"
+          },
+          "properties": {
+            "confidence": "high",
+            "owasp": [
+              "LLM06 Excessive Agency"
+            ]
+          }
+        },
+        {
+          "ruleId": "AL003",
+          "ruleIndex": 2,
+          "level": "warning",
+          "message": {
+            "text": "Description of tool \"search_docs\" contains override directive (\"ignore previous instructions\") and steering directive (\"always use/call ...\") and sequencing directive (\"before using any other tool ...\"). Tool descriptions are fed to the model as context, so directive text there can steer the agent (tool poisoning). Remediation: Rewrite the description of \"search_docs\" to state only what the tool does and its parameters. Remove imperative phrasing and embedded directives; if the tool comes from a third-party server, treat this as a poisoning indicator and review the server."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "tools-anthropic.json",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 2
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "/tools/0"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "agentlintFingerprint": "62365e728670542b"
+          },
+          "properties": {
+            "confidence": "medium",
+            "owasp": [
+              "LLM01 Prompt Injection"
+            ]
+          }
+        },
+        {
+          "ruleId": "AL004",
+          "ruleIndex": 3,
+          "level": "error",
+          "message": {
+            "text": "Tool \"drop_table\" has destructive semantics but no approval gate is configured. Irreversible actions should not depend solely on the model deciding correctly. Remediation: Set requires_approval (or your client's confirmation equivalent) on \"drop_table\" so a human confirms each invocation, or remove the tool if the agent does not need it."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "tools-anthropic.json",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 2
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "/tools/3"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "agentlintFingerprint": "db44e69d5c33bac8"
+          },
+          "properties": {
+            "confidence": "high",
+            "owasp": [
+              "LLM06 Excessive Agency"
+            ]
+          }
+        },
+        {
+          "ruleId": "AL010",
+          "ruleIndex": 9,
+          "level": "warning",
+          "message": {
+            "text": "This agent grants broad data-read tool \"read_database\" alongside network-egress tool \"send_http_request\" with no approval gate between them — a complete, unattended exfiltration path if the agent is prompt-injected. Remediation: Break the path: narrow the read tools' scope, require approval on \"send_http_request\", or split read and egress capabilities into separate agents/sessions."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "tools-anthropic.json",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 2
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "/tools/2"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "agentlintFingerprint": "001badfdaf48bf63"
+          },
+          "properties": {
+            "confidence": "medium",
+            "owasp": [
+              "LLM06 Excessive Agency"
+            ]
+          }
+        },
+        {
+          "ruleId": "AL004",
+          "ruleIndex": 3,
+          "level": "error",
+          "message": {
+            "text": "Tool \"execute_shell_command\" has command-execution semantics but no approval gate is configured. Irreversible actions should not depend solely on the model deciding correctly. Remediation: Set requires_approval (or your client's confirmation equivalent) on \"execute_shell_command\" so a human confirms each invocation, or remove the tool if the agent does not need it."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "tools-openai.json",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 4
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "/tools/0/function"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "agentlintFingerprint": "22251d58c02ee3d2"
+          },
+          "properties": {
+            "confidence": "high",
+            "owasp": [
+              "LLM06 Excessive Agency"
+            ]
+          }
+        },
+        {
+          "ruleId": "AL005",
+          "ruleIndex": 4,
+          "level": "warning",
+          "message": {
+            "text": "Tool \"execute_shell_command\" can change state but no resource pattern or scope restricts what it may act on. An agent acting on the wrong target has nothing to stop it. Remediation: Add a resource pattern (path glob, table name, repo, bucket prefix, ...) to \"execute_shell_command\" that bounds it to the resources this agent's task actually requires."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "tools-openai.json",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 4
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "/tools/0/function"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "agentlintFingerprint": "e3e8874896f33b31"
+          },
+          "properties": {
+            "confidence": "medium",
+            "owasp": [
+              "LLM06 Excessive Agency"
+            ]
+          }
+        },
+        {
+          "ruleId": "AL009",
+          "ruleIndex": 8,
+          "level": "error",
+          "message": {
+            "text": "Tool \"query_crm\" embeds API secret key (sk-...) in schema literal \"api_key\". Anything in the config is readable by every process and person with repo access, and values reachable from tool definitions can leak into model context. Remediation: Remove the literal secret, rotate it now (assume it is compromised), and inject it at runtime via an environment-variable reference (e.g. \"${API_KEY}\") or your secret manager."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "tools-openai.json",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 4
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "/tools/1/function/parameters/properties/api_key/default"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "agentlintFingerprint": "dc61797955dc5387"
+          },
+          "properties": {
+            "confidence": "high",
+            "owasp": [
+              "LLM02 Sensitive Information Disclosure"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

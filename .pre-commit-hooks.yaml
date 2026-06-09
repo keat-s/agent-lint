@@ -1,0 +1,8 @@
+- id: agentlint
+  name: agentlint
+  description: Lint AI agent tool/permission configs (MCP manifests, tool schemas) for least-privilege issues
+  entry: agentlint scan
+  args: ['.']
+  language: node
+  files: '\.json$'
+  pass_filenames: false
