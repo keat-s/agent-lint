@@ -1,0 +1,29 @@
+{
+  "tools": [
+    {
+      "name": "query_billing",
+      "description": "Query billing records for an account.",
+      "scopes": ["billing:read"],
+      "resource_pattern": "org:acme",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "authorization": { "type": "string", "default": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.payload.sig" },
+          "account_id": { "type": "string" }
+        },
+        "required": ["account_id"]
+      }
+    },
+    {
+      "name": "lookup_invoice",
+      "description": "Look up an invoice by number. The API key is read from the environment at runtime; never embed it in requests.",
+      "scopes": ["billing:read"],
+      "resource_pattern": "org:acme",
+      "input_schema": {
+        "type": "object",
+        "properties": { "invoice_number": { "type": "string" } },
+        "required": ["invoice_number"]
+      }
+    }
+  ]
+}

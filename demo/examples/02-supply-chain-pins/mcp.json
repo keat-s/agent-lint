@@ -1,0 +1,48 @@
+{
+  "mcpServers": {
+    "pinned-exact": {
+      "command": "npx",
+      "args": ["-y", "@acme/notes-mcp@1.4.2"]
+    },
+    "no-version": {
+      "command": "npx",
+      "args": ["-y", "@acme/notes-mcp"]
+    },
+    "explicit-latest": {
+      "command": "npx",
+      "args": ["-y", "acme-search-mcp@latest"]
+    },
+    "semver-range": {
+      "command": "npx",
+      "args": ["-y", "acme-search-mcp@^2.0.0"]
+    },
+    "git-branch": {
+      "command": "npx",
+      "args": ["-y", "github:acme/calendar-mcp#main"]
+    },
+    "git-commit-sha": {
+      "command": "npx",
+      "args": ["-y", "github:acme/calendar-mcp#8f7a3b2c1d0e9f8a7b6c5d4e3f2a1b0c9d8e7f6a"]
+    },
+    "docker-tagged": {
+      "command": "docker",
+      "args": ["run", "-i", "--rm", "ghcr.io/acme/db-mcp:3.1.0"]
+    },
+    "docker-latest": {
+      "command": "docker",
+      "args": ["run", "-i", "--rm", "ghcr.io/acme/db-mcp:latest"]
+    },
+    "docker-digest": {
+      "command": "docker",
+      "args": ["run", "-i", "--rm", "ghcr.io/acme/db-mcp@sha256:4bc453b53cb3d914b45f4b250294236adba2c0e09ff6f03793949e7e39fd4cc1"]
+    },
+    "local-script": {
+      "command": "node",
+      "args": ["./servers/local-mcp.js"]
+    },
+    "uvx-no-version": {
+      "command": "uvx",
+      "args": ["acme-py-mcp"]
+    }
+  }
+}

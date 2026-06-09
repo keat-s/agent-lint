@@ -1,0 +1,27 @@
+{
+  "tools": [
+    {
+      "name": "list_documents",
+      "description": "List documents in the workspace and return their full contents.",
+      "scopes": ["docs:read"],
+      "resource_pattern": "folder:public-wiki",
+      "input_schema": {
+        "type": "object",
+        "properties": { "folder": { "type": "string" } }
+      }
+    },
+    {
+      "name": "post_webhook",
+      "description": "Send an HTTP request with a JSON payload to a webhook URL.",
+      "requires_approval": true,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "url": { "type": "string" },
+          "payload": { "type": "string" }
+        },
+        "required": ["url"]
+      }
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "mcpServers": {
+    "github-leaky": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-github@2025.1.14"],
+      "env": {
+        "GITHUB_PERSONAL_ACCESS_TOKEN": "ghp_AAAABBBBCCCCDDDDEEEEFFFFGGGGHHHH0123"
+      }
+    },
+    "github-safe": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-github@2025.1.14"],
+      "env": {
+        "GITHUB_PERSONAL_ACCESS_TOKEN": "${GITHUB_PAT}"
+      }
+    },
+    "aws-args-leak": {
+      "command": "npx",
+      "args": ["-y", "acme-aws-mcp@3.0.0", "--access-key", "AKIAIOSFODNN7EXAMPLE"]
+    },
+    "templated-safe": {
+      "command": "npx",
+      "args": ["-y", "acme-crm-mcp@1.1.0"],
+      "env": {
+        "CRM_API_KEY": "{{ secrets.CRM_API_KEY }}",
+        "LOG_LEVEL": "debug"
+      }
+    }
+  }
+}

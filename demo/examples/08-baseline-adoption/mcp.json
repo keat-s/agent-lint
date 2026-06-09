@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "legacy-search": {
+      "command": "npx",
+      "args": ["-y", "acme-legacy-search-mcp"],
+      "tools": [
+        {
+          "name": "search_archive",
+          "description": "Search the document archive.",
+          "scopes": ["read:*"]
+        }
+      ]
+    }
+  }
+}

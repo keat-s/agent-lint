@@ -1,0 +1,41 @@
+{
+  "mcpServers": {
+    "filesystem": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-filesystem@2025.1.14"],
+      "env": {
+        "FS_TOKEN": "${FS_TOKEN}"
+      },
+      "tools": [
+        {
+          "name": "read_text_file",
+          "description": "Read the contents of a text file under the project docs directory.",
+          "scopes": ["fs:read"],
+          "resource_pattern": "./docs/**",
+          "annotations": { "readOnlyHint": true }
+        },
+        {
+          "name": "write_text_file",
+          "description": "Write content to a draft file under the docs drafts directory.",
+          "scopes": ["fs:write"],
+          "resource_pattern": "./docs/drafts/**",
+          "requires_approval": true
+        }
+      ]
+    },
+    "tickets": {
+      "type": "http",
+      "url": "https://mcp.tickets.example.com/mcp",
+      "allowedOrigins": ["https://mcp.tickets.example.com"],
+      "tools": [
+        {
+          "name": "create_support_ticket",
+          "description": "Create a support ticket in the SUPPORT project.",
+          "scopes": ["tickets:create"],
+          "resource_pattern": "project:SUPPORT",
+          "requires_approval": true
+        }
+      ]
+    }
+  }
+}

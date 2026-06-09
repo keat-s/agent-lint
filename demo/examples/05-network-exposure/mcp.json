@@ -1,0 +1,34 @@
+{
+  "mcpServers": {
+    "loopback-ok": {
+      "type": "http",
+      "url": "http://127.0.0.1:8080/mcp"
+    },
+    "localhost-ok": {
+      "type": "sse",
+      "url": "http://localhost:8081/sse"
+    },
+    "all-interfaces-exposed": {
+      "type": "sse",
+      "url": "http://0.0.0.0:8931/sse"
+    },
+    "ipv6-any-exposed": {
+      "type": "http",
+      "host": "::",
+      "url": "http://[::]:9100/mcp"
+    },
+    "cleartext-intranet-exposed": {
+      "type": "http",
+      "url": "http://build-agent.internal.corp:9000/mcp"
+    },
+    "tls-remote-ok": {
+      "type": "http",
+      "url": "https://mcp.vendor.example.com/mcp"
+    },
+    "exposed-but-allowlisted-ok": {
+      "type": "sse",
+      "url": "http://0.0.0.0:8932/sse",
+      "allowedOrigins": ["https://console.internal.corp"]
+    }
+  }
+}

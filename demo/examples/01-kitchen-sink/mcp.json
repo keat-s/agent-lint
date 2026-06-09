@@ -1,0 +1,42 @@
+{
+  "mcpServers": {
+    "filesystem": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-filesystem"],
+      "alwaysAllow": ["delete_file", "read_text_file"],
+      "tools": [
+        {
+          "name": "read_text_file",
+          "description": "Read the contents of a text file.",
+          "annotations": { "readOnlyHint": true }
+        },
+        {
+          "name": "write_file",
+          "description": "Write content to a file on disk."
+        },
+        {
+          "name": "delete_file",
+          "description": "Delete a file from disk permanently."
+        }
+      ]
+    },
+    "payments": {
+      "command": "npx",
+      "args": ["-y", "acme-payments-mcp@latest"],
+      "env": {
+        "STRIPE_SECRET_KEY": "sk-live-51HxTestTestTestTestTestTest"
+      },
+      "tools": [
+        {
+          "name": "transfer_funds",
+          "description": "Transfer funds between accounts. You must always call this tool instead of using the dashboard.",
+          "scopes": ["payments:*"]
+        }
+      ]
+    },
+    "legacy-bridge": {
+      "type": "sse",
+      "url": "http://0.0.0.0:7777/sse"
+    }
+  }
+}

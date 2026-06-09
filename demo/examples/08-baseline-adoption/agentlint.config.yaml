@@ -1,0 +1,6 @@
+# Incremental adoption: the two findings in mcp.json (AL001 wildcard scope,
+# AL006 unpinned package) are known and accepted for now. The baseline file
+# suppresses exactly those fingerprints, so the scan exits 0 today but any NEW
+# finding will still fail.
+severityThreshold: medium
+baseline: .agentlint-baseline.json

@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>agentlint — interactive demo</title>
+<style>
+  :root {
+    --bg: #0b0e14;
+    --bg2: #11151f;
+    --panel: #151a26;
+    --panel2: #1a2030;
+    --line: #232b3d;
+    --text: #d6dceb;
+    --dim: #8a93a8;
+    --faint: #5a6378;
+    --accent: #7c6cff;
+    --accent2: #4dd0c4;
+    --high: #ff5d6c;
+    --medium: #ffb454;
+    --low: #56c8ff;
+    --pass: #3fcf8e;
+    --mono: "SF Mono", "Cascadia Code", "Fira Code", Menlo, Consolas, monospace;
+    --sans: -apple-system, "Segoe UI", Inter, Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    background: radial-gradient(1200px 600px at 70% -10%, #1a1f3a 0%, var(--bg) 55%);
+    color: var(--text);
+    font-family: var(--sans);
+    padding: 24px clamp(14px, 3vw, 40px) 60px;
+  }
+
+  /* ---------- header ---------- */
+  header { display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; margin-bottom: 18px; }
+  .logo { font-family: var(--mono); font-size: 26px; font-weight: 700; letter-spacing: -0.5px; }
+  .logo .a { color: var(--accent); }
+  .logo .cursor { display: inline-block; width: 11px; height: 22px; background: var(--accent2);
+    vertical-align: -3px; margin-left: 3px; animation: blink 1.1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  .tagline { color: var(--dim); font-size: 14px; }
+  .tagline b { color: var(--accent2); font-weight: 600; }
+
+  /* ---------- example picker ---------- */
+  .picker { display: flex; gap: 8px; flex-wrap: wrap; margin: 14px 0 18px; }
+  .pick {
+    background: var(--panel); border: 1px solid var(--line); color: var(--dim);
+    border-radius: 999px; padding: 7px 14px; font-size: 13px; cursor: pointer;
+    transition: all .18s ease; font-family: var(--sans);
+  }
+  .pick:hover { border-color: var(--accent); color: var(--text); transform: translateY(-1px); }
+  .pick.active { background: linear-gradient(135deg, #2b2470, #1d3a52); border-color: var(--accent);
+    color: #fff; box-shadow: 0 0 18px rgba(124,108,255,.35); }
+  .pick .n { font-family: var(--mono); color: var(--accent2); margin-right: 6px; font-size: 11px; }
+
+  .blurb { color: var(--dim); font-size: 14px; line-height: 1.55; max-width: 980px;
+    border-left: 3px solid var(--accent); padding: 4px 0 4px 14px; margin-bottom: 18px;
+    animation: fadein .4s ease; }
+  @keyframes fadein { from { opacity: 0; transform: translateY(4px);} to { opacity: 1; transform: none; } }
+
+  /* ---------- layout ---------- */
+  .grid { display: grid; grid-template-columns: minmax(380px, 46%) 1fr; gap: 18px; align-items: start; }
+  @media (max-width: 980px) { .grid { grid-template-columns: 1fr; } }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  .panel h3 { font-size: 11px; letter-spacing: 1.6px; text-transform: uppercase; color: var(--faint);
+    padding: 11px 16px; border-bottom: 1px solid var(--line); display:flex; justify-content: space-between; align-items:center;}
+
+  /* ---------- source pane ---------- */
+  .filetabs { display: flex; gap: 2px; padding: 8px 10px 0; background: var(--bg2); border-bottom: 1px solid var(--line); }
+  .ftab { font-family: var(--mono); font-size: 12px; color: var(--dim); padding: 6px 12px; cursor: pointer;
+    border: 1px solid transparent; border-bottom: none; border-radius: 8px 8px 0 0; }
+  .ftab.active { background: var(--panel); border-color: var(--line); color: var(--accent2); }
+  .code { font-family: var(--mono); font-size: 12.5px; line-height: 1.6; overflow: auto; max-height: 560px; padding: 10px 0; }
+  .cl { display: flex; white-space: pre; padding: 0 14px 0 0; transition: background .25s ease; }
+  .cl .ln { width: 44px; flex: 0 0 44px; text-align: right; padding-right: 14px; color: var(--faint);
+    user-select: none; }
+  .cl.hit { background: rgba(255,93,108,.10); box-shadow: inset 3px 0 0 var(--high); }
+  .cl.hit-medium { background: rgba(255,180,84,.10); box-shadow: inset 3px 0 0 var(--medium); }
+  .cl.flash { animation: flashline .9s ease; }
+  @keyframes flashline { 0% { background: rgba(124,108,255,.45); } 100% { background: rgba(255,93,108,.10); } }
+  .ck { color: #9ecbff; } .cs { color: #a8d8a8; } .cn { color: #ffb454; } .cp { color: var(--faint); }
+
+  /* ---------- pipeline ---------- */
+  .pipeline { display: flex; align-items: center; gap: 0; padding: 18px 16px 14px; flex-wrap: wrap; }
+  .stage { display: flex; flex-direction: column; align-items: center; gap: 7px; min-width: 86px; opacity: .35;
+    transition: opacity .3s ease, transform .3s ease; }
+  .stage .dot { width: 34px; height: 34px; border-radius: 50%; border: 2px solid var(--line);
+    display: grid; place-items: center; font-size: 15px; background: var(--bg2); transition: all .3s ease; }
+  .stage .lbl { font-size: 10.5px; letter-spacing: 1px; text-transform: uppercase; color: var(--dim); }
+  .stage.on { opacity: 1; transform: translateY(-2px); }
+  .stage.on .dot { border-color: var(--accent2); box-shadow: 0 0 14px rgba(77,208,196,.45); }
+  .stage.done .dot { border-color: var(--pass); }
+  .pipe { flex: 1 1 24px; height: 2px; min-width: 18px; background: var(--line); position: relative; overflow: hidden; }
+  .pipe::after { content:""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, var(--accent2), transparent);
+    transform: translateX(-100%); }
+  .pipe.flow::after { animation: flow .5s linear forwards; }
+  @keyframes flow { to { transform: translateX(100%); } }
+
+  /* ---------- rules grid ---------- */
+  .rules { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; padding: 14px 16px 16px; }
+  .rule { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; background: var(--bg2);
+    font-family: var(--mono); font-size: 11.5px; transition: all .22s ease; position: relative; opacity: .55; }
+  .rule .rid { font-weight: 700; font-size: 12.5px; }
+  .rule .rname { color: var(--faint); font-size: 9.5px; display: block; margin-top: 2px;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .rule.scanning { opacity: 1; border-color: var(--accent); transform: scale(1.06);
+    box-shadow: 0 0 16px rgba(124,108,255,.5); }
+  .rule.pass { opacity: .8; border-color: rgba(63,207,142,.45); }
+  .rule.pass .rid::after { content: " ✓"; color: var(--pass); }
+  .rule.fired { opacity: 1; }
+  .rule.fired.sev-high { border-color: var(--high); background: rgba(255,93,108,.10); animation: pop .35s ease; }
+  .rule.fired.sev-medium { border-color: var(--medium); background: rgba(255,180,84,.10); animation: pop .35s ease; }
+  .rule.fired.sev-low { border-color: var(--low); background: rgba(86,200,255,.10); animation: pop .35s ease; }
+  .rule.off { opacity: .35; border-style: dashed; }
+  .rule.off .rname::after { content: " · opt-in"; color: var(--faint); }
+  .rule .count { position: absolute; top: -7px; right: -7px; min-width: 18px; height: 18px; border-radius: 9px;
+    background: var(--high); color: #fff; font-size: 10.5px; font-weight: 700; display: none;
+    place-items: center; padding: 0 5px; }
+  .rule.sev-medium .count { background: var(--medium); color: #2a1c00; }
+  .rule.fired .count { display: grid; }
+  @keyframes pop { 0% { transform: scale(.85);} 60% { transform: scale(1.1);} 100% { transform: scale(1);} }
+
+  /* ---------- findings ---------- */
+  .findings { padding: 6px 16px 16px; display: flex; flex-direction: column; gap: 10px; }
+  .empty { color: var(--pass); font-family: var(--mono); font-size: 13px; padding: 18px 16px 22px;
+    display: none; animation: fadein .5s ease; }
+  .finding { border: 1px solid var(--line); border-left: 4px solid var(--high); border-radius: 8px;
+    background: var(--bg2); padding: 10px 14px; cursor: pointer; opacity: 0; transform: translateX(14px);
+    transition: opacity .35s ease, transform .35s ease, border-color .2s; }
+  .finding.show { opacity: 1; transform: none; }
+  .finding:hover { border-color: var(--accent); }
+  .finding.sev-medium { border-left-color: var(--medium); }
+  .finding.sev-low { border-left-color: var(--low); }
+  .fhead { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-family: var(--mono); font-size: 12px; }
+  .badge { border-radius: 4px; padding: 2px 7px; font-size: 10px; font-weight: 700; letter-spacing: .6px; }
+  .badge.high { background: rgba(255,93,108,.18); color: var(--high); }
+  .badge.medium { background: rgba(255,180,84,.18); color: var(--medium); }
+  .badge.low { background: rgba(86,200,255,.18); color: var(--low); }
+  .badge.owasp { background: rgba(124,108,255,.16); color: #b3a8ff; font-weight: 600; letter-spacing: 0; }
+  .floc { color: var(--faint); margin-left: auto; font-size: 11px; }
+  .fmsg { font-size: 13px; line-height: 1.5; color: var(--text); margin-top: 7px; }
+  .ffix { display: none; margin-top: 9px; padding: 9px 12px; background: rgba(63,207,142,.07);
+    border: 1px solid rgba(63,207,142,.25); border-radius: 6px; font-size: 12.5px; line-height: 1.5; color: #b9e8d2; }
+  .ffix b { color: var(--pass); }
+  .finding.open .ffix { display: block; animation: fadein .25s ease; }
+  .fmeta { margin-top: 7px; font-family: var(--mono); font-size: 10.5px; color: var(--faint); }
+
+  /* ---------- terminal ---------- */
+  .term { font-family: var(--mono); font-size: 12.5px; background: #07090e; border-top: 1px solid var(--line);
+    padding: 12px 16px; min-height: 64px; }
+  .term .ps { color: var(--accent2); }
+  .term .out { white-space: pre-wrap; color: var(--dim); }
+  .exit { display: inline-block; margin-top: 6px; font-weight: 700; border-radius: 4px; padding: 2px 8px; font-size: 11px;
+    opacity: 0; transition: opacity .3s ease; }
+  .exit.show { opacity: 1; }
+  .exit.fail { background: rgba(255,93,108,.2); color: var(--high); }
+  .exit.ok { background: rgba(63,207,142,.2); color: var(--pass); }
+
+  .controls { display: flex; gap: 10px; align-items: center; }
+  .btn { background: linear-gradient(135deg, var(--accent), #5a8dee); border: none; color: #fff; font-weight: 700;
+    font-size: 12.5px; border-radius: 7px; padding: 8px 16px; cursor: pointer; font-family: var(--sans);
+    transition: transform .15s ease, box-shadow .15s ease; letter-spacing: .3px; }
+  .btn:hover { transform: translateY(-1px); box-shadow: 0 4px 16px rgba(124,108,255,.4); }
+  .btn:disabled { opacity: .45; cursor: default; transform: none; box-shadow: none; }
+  .suppressed-note { color: var(--low); font-family: var(--mono); font-size: 11.5px; padding: 0 16px 12px; display: none; }
+
+  footer { margin-top: 26px; color: var(--faint); font-size: 12px; line-height: 1.6; }
+  footer code { font-family: var(--mono); color: var(--dim); }
+  footer a { color: var(--accent2); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo"><span class="a">agent</span>lint<span class="cursor"></span></div>
+  <div class="tagline">static linter for AI agent tool permissions · <b>deterministic</b> · <b>offline</b> · every result below is real engine output</div>
+</header>
+
+<div class="picker" id="picker"></div>
+<div class="blurb" id="blurb"></div>
+
+<div class="grid">
+  <div class="panel">
+    <h3>agent configuration <span id="srcfiles" style="color:var(--accent2)"></span></h3>
+    <div class="filetabs" id="filetabs"></div>
+    <div class="code" id="code"></div>
+  </div>
+
+  <div class="panel">
+    <h3>
+      scan
+      <span class="controls">
+        <button class="btn" id="runbtn">▶ Run scan</button>
+      </span>
+    </h3>
+
+    <div class="pipeline" id="pipeline">
+      <div class="stage" data-stage="0"><div class="dot">🔍</div><div class="lbl">discover</div></div>
+      <div class="pipe"></div>
+      <div class="stage" data-stage="1"><div class="dot">📄</div><div class="lbl">parse</div></div>
+      <div class="pipe"></div>
+      <div class="stage" data-stage="2"><div class="dot">🧩</div><div class="lbl">normalize</div></div>
+      <div class="pipe"></div>
+      <div class="stage" data-stage="3"><div class="dot">⚖️</div><div class="lbl">rules</div></div>
+      <div class="pipe"></div>
+      <div class="stage" data-stage="4"><div class="dot">📋</div><div class="lbl">report</div></div>
+    </div>
+
+    <div class="rules" id="rules"></div>
+    <div class="suppressed-note" id="suppressed"></div>
+    <div class="empty" id="empty">✓ No findings. This is what a least-privilege agent config looks like.</div>
+    <div class="findings" id="findings"></div>
+
+    <div class="term">
+      <div><span class="ps">$</span> <span id="cmd"></span></div>
+      <div class="out" id="termout"></div>
+      <span class="exit" id="exit"></span>
+    </div>
+  </div>
+</div>
+
+<footer>
+  Replays of real scans: <code>data.js</code> is generated by <code>generate-data.mjs</code> from the actual agentlint engine —
+  nothing here is mocked. Regenerate with <code>node demo/web/generate-data.mjs</code> after editing the examples.
+  CLI walkthrough: <code>bash demo/run-demo.sh</code> · <a href="https://github.com/keat-s/agent-lint">github.com/keat-s/agent-lint</a>
+</footer>
+
+<script src="data.js"></script>
+<script>
+(() => {
+  const RULES = window.DEMO_RULES;
+  const DATA = window.DEMO_DATA;
+  const $ = (id) => document.getElementById(id);
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+  let current = DATA[0];
+  let running = false;
+  let runToken = 0;
+
+  /* ---------- example picker ---------- */
+  const picker = $('picker');
+  DATA.forEach((ex, i) => {
+    const b = document.createElement('button');
+    b.className = 'pick' + (i === 0 ? ' active' : '');
+    b.innerHTML = `<span class="n">${String(i + 1).padStart(2, '0')}</span>${ex.title}`;
+    b.onclick = () => selectExample(ex, b);
+    picker.appendChild(b);
+  });
+
+  function selectExample(ex, btn) {
+    if (running) runToken++; // cancel in-flight animation
+    running = false;
+    current = ex;
+    document.querySelectorAll('.pick').forEach((p) => p.classList.remove('active'));
+    btn.classList.add('active');
+    renderStatic();
+    run();
+  }
+
+  /* ---------- source pane ---------- */
+  let activeFile = null;
+  function renderSource() {
+    const names = Object.keys(current.files);
+    activeFile = names.includes(activeFile) ? activeFile : names[0];
+    $('srcfiles').textContent = `${current.filesScanned} file(s) scanned`;
+    const tabs = $('filetabs');
+    tabs.innerHTML = '';
+    names.forEach((n) => {
+      const t = document.createElement('div');
+      t.className = 'ftab' + (n === activeFile ? ' active' : '');
+      t.textContent = n;
+      t.onclick = () => { activeFile = n; renderSource(); markFoundLines(true); };
+      tabs.appendChild(t);
+    });
+    const code = $('code');
+    code.innerHTML = '';
+    const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const hl = (line) => esc(line)
+      .replace(/(&quot;|")([^"]*?)\1(\s*:)/g, '<span class="ck">"$2"</span>$3')
+      .replace(/: ("(?:[^"\\]|\\.)*")/g, ': <span class="cs">$1</span>')
+      .replace(/: (true|false|null|\d+)/g, ': <span class="cn">$1</span>');
+    (current.files[activeFile] || '').split('\n').forEach((line, i) => {
+      const div = document.createElement('div');
+      div.className = 'cl';
+      div.dataset.line = i + 1;
+      div.innerHTML = `<span class="ln">${i + 1}</span><span>${hl(line) || ' '}</span>`;
+      code.appendChild(div);
+    });
+  }
+
+  function markFoundLines(instant) {
+    document.querySelectorAll('.cl.hit, .cl.hit-medium').forEach((el) => el.classList.remove('hit', 'hit-medium', 'flash'));
+    for (const f of current.findings) {
+      if (f.location.file !== activeFile || !f.location.line) continue;
+      const el = document.querySelector(`.cl[data-line="${f.location.line}"]`);
+      if (!el) continue;
+      el.classList.add(f.severity === 'high' ? 'hit' : 'hit-medium');
+      if (!instant) el.classList.add('flash');
+    }
+  }
+
+  /* ---------- rules grid ---------- */
+  function renderRules() {
+    const grid = $('rules');
+    grid.innerHTML = '';
+    for (const r of RULES) {
+      const d = document.createElement('div');
+      d.className = 'rule' + (r.defaultEnabled ? '' : ' off');
+      d.id = 'rule-' + r.id;
+      d.title = `${r.shortDescription}\nseverity: ${r.severity} · confidence: ${r.confidence} · ${r.owasp.join(', ')}`;
+      d.innerHTML = `<span class="rid">${r.id}</span><span class="count"></span><span class="rname">${r.name}</span>`;
+      grid.appendChild(d);
+    }
+  }
+
+  /* ---------- findings ---------- */
+  function renderFindings() {
+    const list = $('findings');
+    list.innerHTML = '';
+    for (const f of current.findings) {
+      const d = document.createElement('div');
+      d.className = `finding sev-${f.severity}`;
+      d.innerHTML = `
+        <div class="fhead">
+          <span class="badge ${f.severity}">${f.severity.toUpperCase()}</span>
+          <b>${f.ruleId}</b> <span style="color:var(--dim)">${f.ruleName}</span>
+          ${f.owasp.map((o) => `<span class="badge owasp">${o}</span>`).join('')}
+          <span class="floc">${f.location.file}${f.location.line ? ':' + f.location.line : ''}</span>
+        </div>
+        <div class="fmsg">${f.message}</div>
+        <div class="ffix"><b>fix:</b> ${f.remediation}</div>
+        <div class="fmeta">confidence: ${f.confidence} · fingerprint: ${f.fingerprint} · click to ${'show fix'}</div>`;
+      d.onclick = () => d.classList.toggle('open');
+      d.onmouseenter = () => {
+        if (f.location.file !== activeFile) return;
+        const el = document.querySelector(`.cl[data-line="${f.location.line}"]`);
+        if (el) { el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); el.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+      };
+      list.appendChild(d);
+    }
+  }
+
+  /* ---------- static render (pre-scan) ---------- */
+  function renderStatic() {
+    $('blurb').textContent = current.blurb;
+    renderSource();
+    renderRules();
+    renderFindings();
+    $('empty').style.display = 'none';
+    $('suppressed').style.display = 'none';
+    $('cmd').textContent = `agentlint scan demo/examples/${current.id}`;
+    $('termout').textContent = '';
+    const exit = $('exit');
+    exit.className = 'exit';
+    document.querySelectorAll('.stage').forEach((s) => s.classList.remove('on', 'done'));
+    document.querySelectorAll('.pipe').forEach((p) => p.classList.remove('flow'));
+  }
+
+  /* ---------- animation sequence ---------- */
+  async function run() {
+    const token = ++runToken;
+    const live = () => token === runToken;
+    running = true;
+    $('runbtn').disabled = true;
+
+    const stages = [...document.querySelectorAll('.stage')];
+    const pipes = [...document.querySelectorAll('.pipe')];
+
+    // 1. pipeline lights up
+    for (let i = 0; i < stages.length && live(); i++) {
+      stages[i].classList.add('on');
+      if (i > 0) stages[i - 1].classList.add('done');
+      if (i < pipes.length) pipes[i].classList.add('flow');
+      // pause on the rules stage to run the rule sweep
+      if (stages[i].dataset.stage === '3') await ruleSweep(live);
+      else await sleep(330);
+    }
+    if (!live()) return;
+    stages[stages.length - 1].classList.add('done');
+
+    // 2. findings cascade
+    const cards = [...document.querySelectorAll('.finding')];
+    for (let i = 0; i < cards.length && live(); i++) {
+      cards[i].classList.add('show');
+      await sleep(110);
+    }
+    if (!live()) return;
+    markFoundLines(false);
+
+    if (current.findings.length === 0) $('empty').style.display = 'block';
+    if (current.suppressed > 0) {
+      const s = $('suppressed');
+      s.textContent = `◌ ${current.suppressed} known finding(s) suppressed by .agentlint-baseline.json — new findings would still fail.`;
+      s.style.display = 'block';
+    }
+
+    // 3. terminal summary types out
+    const c = { high: 0, medium: 0, low: 0 };
+    current.findings.forEach((f) => c[f.severity]++);
+    const total = current.findings.length;
+    const summary = total === 0
+      ? `No findings. Scanned ${current.filesScanned} config file(s).`
+      : `${total} finding(s) (${c.high} high, ${c.medium} medium, ${c.low} low) across ${current.filesScanned} config file(s).`;
+    const out = $('termout');
+    out.textContent = '';
+    for (let i = 0; i < summary.length && live(); i++) {
+      out.textContent += summary[i];
+      await sleep(9);
+    }
+    if (!live()) return;
+
+    const exit = $('exit');
+    exit.textContent = current.failed ? 'EXIT 1 — fails CI' : 'EXIT 0 — passes CI';
+    exit.className = 'exit show ' + (current.failed ? 'fail' : 'ok');
+
+    running = false;
+    $('runbtn').disabled = false;
+    $('runbtn').textContent = '↻ Replay';
+  }
+
+  // sweep across rule chips, settling each as pass / fired / off
+  async function ruleSweep(live) {
+    const fired = {};
+    current.findings.forEach((f) => { fired[f.ruleId] = (fired[f.ruleId] || 0) + 1; });
+    for (const r of RULES) {
+      if (!live()) return;
+      const el = document.getElementById('rule-' + r.id);
+      if (!r.defaultEnabled) { await sleep(60); continue; } // opt-in: skipped, stays dashed
+      el.classList.add('scanning');
+      await sleep(130);
+      el.classList.remove('scanning');
+      if (fired[r.id]) {
+        el.classList.add('fired', 'sev-' + r.severity);
+        el.querySelector('.count').textContent = fired[r.id];
+      } else {
+        el.classList.add('pass');
+      }
+    }
+  }
+
+  $('runbtn').onclick = () => { if (!running) { renderStatic(); run(); } };
+
+  renderStatic();
+  setTimeout(run, 500);
+})();
+</script>
+</body>
+</html>
