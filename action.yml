@@ -1,0 +1,63 @@
+name: agentlint
+description: >-
+  Static configuration linter for AI agent tool permissions. Scans MCP server
+  manifests and tool-call schemas, uploads SARIF to GitHub code scanning.
+branding:
+  icon: shield
+  color: purple
+
+inputs:
+  path:
+    description: File or directory to scan
+    default: '.'
+  severity-threshold:
+    description: Fail when findings at/above this severity remain (high|medium|low)
+    default: 'medium'
+  config:
+    description: Path to an agentlint config file
+    default: ''
+  baseline:
+    description: Path to a baseline file of accepted finding fingerprints
+    default: ''
+  upload-sarif:
+    description: Upload the SARIF report to GitHub code scanning
+    default: 'true'
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: 20
+
+    - name: Build agentlint
+      shell: bash
+      run: |
+        npm ci --prefix "${{ github.action_path }}"
+        npm run build --prefix "${{ github.action_path }}"
+
+    - name: Scan
+      id: scan
+      shell: bash
+      run: |
+        ARGS=(scan "${{ inputs.path }}" --format sarif --output agentlint.sarif \
+              --severity-threshold "${{ inputs.severity-threshold }}")
+        [ -n "${{ inputs.config }}" ] && ARGS+=(--config "${{ inputs.config }}")
+        [ -n "${{ inputs.baseline }}" ] && ARGS+=(--baseline "${{ inputs.baseline }}")
+        set +e
+        node "${{ github.action_path }}/dist/src/cli.js" "${ARGS[@]}"
+        echo "exit-code=$?" >> "$GITHUB_OUTPUT"
+
+    - name: Upload SARIF to code scanning
+      if: inputs.upload-sarif == 'true'
+      uses: github/codeql-action/upload-sarif@v3
+      with:
+        sarif_file: agentlint.sarif
+
+    - name: Enforce threshold
+      shell: bash
+      run: |
+        if [ "${{ steps.scan.outputs.exit-code }}" != "0" ]; then
+          echo "agentlint found issues at or above the severity threshold" >&2
+          exit 1
+        fi

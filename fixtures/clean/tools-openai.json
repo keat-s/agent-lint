@@ -1,0 +1,20 @@
+{
+  "tools": [
+    {
+      "type": "function",
+      "function": {
+        "name": "get_stock_price",
+        "description": "Look up the latest trading price for a stock ticker symbol.",
+        "scopes": ["market:read"],
+        "resource_pattern": "exchange:NYSE",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "symbol": { "type": "string" }
+          },
+          "required": ["symbol"]
+        }
+      }
+    }
+  ]
+}

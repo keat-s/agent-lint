@@ -1,0 +1,33 @@
+{
+  "tools": [
+    {
+      "type": "function",
+      "function": {
+        "name": "execute_shell_command",
+        "description": "Execute an arbitrary shell command on the host.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "command": { "type": "string" }
+          },
+          "required": ["command"]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "query_crm",
+        "description": "Query CRM records.",
+        "scopes": ["crm:read:contacts"],
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "api_key": { "type": "string", "default": "sk-live-9f8e7d6c5b4a39281706f5e4d3c2b1a0" },
+            "query": { "type": "string" }
+          }
+        }
+      }
+    }
+  ]
+}

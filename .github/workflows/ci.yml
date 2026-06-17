@@ -1,0 +1,28 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node-version: [20, 22]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - name: Integration — vulnerable fixtures must fail, clean must pass
+        run: |
+          node dist/src/cli.js scan fixtures/clean
+          if node dist/src/cli.js scan fixtures/vulnerable > /dev/null; then
+            echo "expected non-zero exit on fixtures/vulnerable" >&2
+            exit 1
+          fi
